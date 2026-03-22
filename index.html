@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Warriors: Rise of Clans</title>
+    <style>
+
+        /* ── Reset & page base ─────────────────────────────── */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #111a0d;
+            color: #d4c5a0;
+            font-family: Georgia, serif;
+            min-height: 100vh;
+            padding: 24px 16px 60px;
+        }
+
+        /* ── Shared: screen hiding ─────────────────────────── */
+        .screen         { display: block; }
+        .screen.hidden  { display: none;  }
+
+        /* ── Header ────────────────────────────────────────── */
+        h1 {
+            text-align: center;
+            font-size: 2.6rem;
+            color: #e8c060;
+            text-shadow: 0 0 24px #e8c06066;
+            letter-spacing: 4px;
+            margin-bottom: 4px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #7a9a60;
+            font-style: italic;
+            margin-bottom: 32px;
+        }
+
+        /* ── Two-column layout (step 1) ────────────────────── */
+        .layout {
+            display: flex;
+            gap: 36px;
+            max-width: 860px;
+            margin: 0 auto;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        /* ── Cat preview box (step 1) ──────────────────────── */
+        .preview-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .preview-box {
+            background: #0b140b;
+            border: 2px solid #2e3e1e;
+            border-radius: 16px;
+            padding: 20px 24px 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .preview-name {
+            font-size: 1.25rem;
+            color: #e8c060;
+            font-style: italic;
+            min-height: 28px;
+            text-align: center;
+        }
+        .preview-power {
+            font-size: 0.82rem;
+            color: #7a9a60;
+            min-height: 18px;
+            text-align: center;
+        }
+
+        /* ── Right column: options (step 1) ───────────────── */
+        .options-col {
+            flex: 1;
+            min-width: 290px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* ── Option card ───────────────────────────────────── */
+        .option-card {
+            background: #0b140b;
+            border: 1px solid #2e3e1e;
+            border-radius: 12px;
+            padding: 14px 16px;
+        }
+        .option-card label {
+            display: block;
+            font-size: 0.78rem;
+            color: #7a9a60;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        /* ── Text inputs (shared) ──────────────────────────── */
+        .text-input {
+            width: 100%;
+            background: #162016;
+            border: 1px solid #2e3e1e;
+            border-radius: 8px;
+            padding: 10px 14px;
+            color: #d4c5a0;
+            font-family: Georgia, serif;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .text-input:focus        { border-color: #e8c060; }
+        .text-input::placeholder { color: #3a4a2a; }
+
+        /* ── Color swatches ────────────────────────────────── */
+        .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+        .swatch {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: transform 0.15s, border-color 0.15s;
+            position: relative;
+        }
+        .swatch:hover         { transform: scale(1.18); }
+        .swatch.selected      { border-color: #e8c060; transform: scale(1.18); }
+        .swatch::after {
+            content: attr(data-name);
+            position: absolute;
+            bottom: 110%; left: 50%;
+            transform: translateX(-50%);
+            background: #0b140b;
+            color: #d4c5a0;
+            font-size: 0.7rem;
+            white-space: nowrap;
+            padding: 3px 7px;
+            border-radius: 4px;
+            border: 1px solid #2e3e1e;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.15s;
+        }
+        .swatch:hover::after { opacity: 1; }
+
+        /* ── Pattern buttons ───────────────────────────────── */
+        .pattern-row { display: flex; flex-wrap: wrap; gap: 8px; }
+        .pat-btn {
+            background: #162016;
+            border: 1px solid #2e3e1e;
+            border-radius: 8px;
+            padding: 7px 14px;
+            color: #d4c5a0;
+            font-family: Georgia, serif;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s, color 0.2s;
+        }
+        .pat-btn:hover    { background: #1e2e1e; }
+        .pat-btn.selected { background: #1e3010; border-color: #e8c060; color: #e8c060; }
+
+        /* ── Power cards (step 1) ──────────────────────────── */
+        .powers-wrap { max-width: 860px; margin: 0 auto; }
+        .powers-wrap h2 {
+            text-align: center;
+            font-size: 0.82rem;
+            color: #7a9a60;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 14px;
+        }
+        .power-grid { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+        .power-card {
+            background: #0b140b;
+            border: 1px solid #2e3e1e;
+            border-radius: 12px;
+            padding: 18px 14px;
+            width: 148px;
+            cursor: pointer;
+            text-align: center;
+            transition: background 0.2s, border-color 0.2s, transform 0.15s;
+        }
+        .power-card:hover    { background: #131e13; transform: translateY(-3px); }
+        .power-card.selected { background: #162810; border-color: #7ab860; transform: translateY(-3px); }
+        .power-icon { font-size: 2rem; margin-bottom: 8px; }
+        .power-name { font-size: 0.82rem; color: #e8c060; font-weight: bold; margin-bottom: 6px; }
+        .power-desc { font-size: 0.73rem; color: #5a7a4a; line-height: 1.45; }
+
+        /* ── Shared: confirm / action buttons ─────────────── */
+        .confirm-wrap { text-align: center; margin-top: 12px; }
+        .confirm-btn {
+            background: linear-gradient(135deg, #3a6a1a, #2a5010);
+            border: 2px solid #6a9a50;
+            border-radius: 12px;
+            padding: 14px 44px;
+            color: #c8e8a0;
+            font-family: Georgia, serif;
+            font-size: 1.05rem;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .confirm-btn:hover:not(:disabled) {
+            background: linear-gradient(135deg, #4a7a2a, #3a6a1a);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px #3a6a1a55;
+        }
+        .confirm-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+        .back-link {
+            display: inline-block;
+            margin-top: 12px;
+            color: #4a6a3a;
+            font-size: 0.82rem;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        .back-link:hover { color: #7a9a60; }
+
+        /* ════════════════════════════════════════════════════
+           STEP 2 STYLES — Clan Setup
+        ════════════════════════════════════════════════════ */
+
+        .step2-wrap {
+            max-width: 780px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Clan name banner */
+        .clan-name-preview {
+            text-align: center;
+            font-size: 2rem;
+            color: #e8c060;
+            min-height: 42px;
+            text-shadow: 0 0 16px #e8c06044;
+            letter-spacing: 2px;
+        }
+
+        /* Section headers inside step 2 */
+        .section-title {
+            font-size: 0.78rem;
+            color: #7a9a60;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+
+        /* Roster grid: cards for each clan member */
+        .roster-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            justify-content: center;
+        }
+
+        /* Each member card */
+        .member-card {
+            background: #0b140b;
+            border: 1px solid #2e3e1e;
+            border-radius: 14px;
+            padding: 18px 16px 16px;
+            width: 180px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            transition: border-color 0.2s;
+        }
+        .member-card:focus-within { border-color: #4a7a3a; }
+
+        /* Role badge on each card */
+        .role-badge {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        .role-leader    { background: #3a2800; color: #e8c060; border: 1px solid #6a5010; }
+        .role-deputy    { background: #1a2e10; color: #90c060; border: 1px solid #3a6020; }
+        .role-warrior   { background: #101a28; color: #60a0d0; border: 1px solid #204060; }
+        .role-apprentice{ background: #28101a; color: #d06080; border: 1px solid #601030; }
+
+        /* Small cat head SVG used for member cards */
+        .cat-head-wrap {
+            width: 80px;
+            height: 80px;
+        }
+
+        /* Name input inside a member card */
+        .member-name-input {
+            width: 100%;
+            background: #162016;
+            border: 1px solid #2e3e1e;
+            border-radius: 8px;
+            padding: 8px 10px;
+            color: #d4c5a0;
+            font-family: Georgia, serif;
+            font-size: 0.88rem;
+            outline: none;
+            text-align: center;
+            transition: border-color 0.2s;
+        }
+        .member-name-input:focus        { border-color: #e8c060; }
+        .member-name-input::placeholder { color: #3a4a2a; font-size: 0.78rem; }
+
+        /* Mentor selector inside apprentice card */
+        .mentor-select {
+            width: 100%;
+            background: #162016;
+            border: 1px solid #2e3e1e;
+            border-radius: 8px;
+            padding: 6px 10px;
+            color: #d4c5a0;
+            font-family: Georgia, serif;
+            font-size: 0.78rem;
+            outline: none;
+            cursor: pointer;
+        }
+        .mentor-select:focus { border-color: #e8c060; }
+
+        /* Small helper text */
+        .helper-text {
+            font-size: 0.7rem;
+            color: #4a6a3a;
+            text-align: center;
+            font-style: italic;
+        }
+
+        /* ── Step 3 placeholder (coming soon screen) ───────── */
+        .coming-soon {
+            text-align: center;
+            max-width: 460px;
+            margin: 60px auto;
+            background: #0b140b;
+            border: 2px solid #2e3e1e;
+            border-radius: 18px;
+            padding: 48px 32px;
+        }
+        .coming-soon h2   { color: #e8c060; font-size: 1.6rem; margin-bottom: 12px; }
+        .coming-soon p    { color: #5a7a4a; line-height: 1.7; font-size: 0.9rem; }
+        .roster-summary   { color: #8ab870; margin: 20px 0; font-size: 0.88rem; line-height: 1.9; }
+
+    </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════
+     SCREEN 1 — Cat Customizer
+════════════════════════════════════════════════════ -->
+<div id="screen1" class="screen">
+
+    <h1>Warriors</h1>
+    <p class="subtitle">Rise of Clans &mdash; Create Your Cat</p>
+
+    <div class="layout">
+
+        <!-- Left: cat preview -->
+        <div class="preview-col">
+            <div class="preview-box">
+                <svg id="catSVG" viewBox="0 0 200 272" width="200" height="272"
+                     xmlns="http://www.w3.org/2000/svg">
+
+                    <!-- ══ BACK OF TAIL — behind body/paws ══ -->
+                    <path id="tailBack"
+                          d="M 150,240 C 192,224 195,166 170,144"
+                          fill="none" stroke="#808080" stroke-width="16"
+                          stroke-linecap="round"/>
+                    <path id="tailTip"
+                          d="M 166,143 C 175,136 180,143 171,149"
+                          fill="none" stroke="#505050" stroke-width="9"
+                          stroke-linecap="round"/>
+
+                    <!--
+                    ════════════════════════════════════════
+                    HOW THE FUR EFFECT WORKS
+                    ════════════════════════════════════════
+                    SVG has a built-in "filter" system.
+                    We use feTurbulence (random noise) combined with
+                    feDisplacementMap to push the silhouette edges
+                    slightly in random directions — creating a soft,
+                    zig-zag fur-like outline. No internal lines needed.
+
+                    All base cat shapes go inside <g filter="url(#fur)">.
+                    Patterns, face details, and the tail front are drawn
+                    OUTSIDE the filter so they stay sharp and clean.
+                    ════════════════════════════════════════
+                    -->
+                    <defs>
+                        <filter id="fur" x="-8%" y="-8%" width="116%" height="116%">
+                            <!-- Step 1: generate fractal noise -->
+                            <feTurbulence type="fractalNoise"
+                                          baseFrequency="0.065"
+                                          numOctaves="2"
+                                          seed="11"
+                                          result="noise"/>
+                            <!-- Step 2: use the noise to push pixels around by up to 6px -->
+                            <feDisplacementMap in="SourceGraphic" in2="noise"
+                                               scale="6"
+                                               xChannelSelector="R"
+                                               yChannelSelector="G"/>
+                        </filter>
+                    </defs>
+
+                    <!-- ══ BODY — compact cat-loaf shape ══ -->
+                    <!--
+                        A sitting cat is more like a square/loaf than a pear.
+                        Sides are fairly vertical, bottom is flat where paws rest.
+                        We keep the gentle C curves but make them less extreme.
+                    -->
+
+                    <!-- ALL BASE FUR SHAPES wrapped in the fur filter -->
+                    <!-- This makes the entire outer silhouette look fuzzy/jagged -->
+                    <g filter="url(#fur)">
+
+                        <!-- Body: compact loaf shape -->
+                        <path id="body"
+                              d="M 56,180
+                                 C 42,208 42,238 56,250
+                                 Q 74,264 100,264
+                                 Q 126,264 144,250
+                                 C 158,238 158,208 144,180
+                                 Q 126,168 100,170
+                                 Q 74,168 56,180 Z"
+                              fill="#808080"/>
+
+                        <!-- Neck: short, thick — cats have muscular necks -->
+                        <ellipse id="neck" cx="100" cy="171" rx="26" ry="13" fill="#808080"/>
+
+                        <!-- Ears: wider and more prominent than before -->
+                        <!-- Left ear: Q bezier rounds the tip naturally -->
+                        <path id="earL"
+                              d="M 44,88 L 26,22 Q 52,2 80,22 L 90,74 Z"
+                              fill="#808080"/>
+                        <!-- Right ear -->
+                        <path id="earR"
+                              d="M 156,88 L 174,22 Q 148,2 120,22 L 110,74 Z"
+                              fill="#808080"/>
+
+                        <!-- Head: wide (cats have notably wide faces) -->
+                        <ellipse id="head" cx="100" cy="116" rx="67" ry="58" fill="#808080"/>
+
+                        <!-- Paws -->
+                        <rect id="pawL" x="64" y="254" width="28" height="13" rx="6.5" fill="#808080"/>
+                        <rect id="pawR" x="108" y="254" width="28" height="13" rx="6.5" fill="#808080"/>
+                        <!-- Toe lines inside filter so they move with paws -->
+                        <line x1="74"  y1="256" x2="74"  y2="265" stroke="#00000030" stroke-width="1.2"/>
+                        <line x1="81"  y1="256" x2="81"  y2="265" stroke="#00000030" stroke-width="1.2"/>
+                        <line x1="118" y1="256" x2="118" y2="265" stroke="#00000030" stroke-width="1.2"/>
+                        <line x1="125" y1="256" x2="125" y2="265" stroke="#00000030" stroke-width="1.2"/>
+
+                    </g><!-- end fur filter group -->
+
+                    <!-- ══ EAR INNER PINK — drawn after filter, always sharp ══ -->
+                    <path d="M 50,84 L 40,44 Q 54,26 72,38 L 80,72 Z"
+                          fill="#d490a8" opacity="0.65"/>
+                    <path d="M 150,84 L 160,44 Q 146,26 128,38 L 120,72 Z"
+                          fill="#d490a8" opacity="0.65"/>
+
+                    <!-- ══ CALICO EAR OVERLAYS — on top of ear base, under inner pink ══
+                         Left ear: black patch. Right ear: brown/orange patch. -->
+                    <g id="pat-calico-earL" display="none">
+                        <path d="M 44,88 L 26,22 Q 52,2 80,22 L 90,74 Z"
+                              fill="#1a1a1a" opacity="0.86"/>
+                    </g>
+                    <g id="pat-calico-earR" display="none">
+                        <path d="M 156,88 L 174,22 Q 148,2 120,22 L 110,74 Z"
+                              fill="#a83a0a" opacity="0.82"/>
+                    </g>
+                    <!-- Re-draw inner pink on top of calico ear overlays -->
+                    <g id="pat-calico-earInner" display="none">
+                        <path d="M 50,84 L 40,44 Q 54,26 72,38 L 80,72 Z"
+                              fill="#d490a8" opacity="0.65"/>
+                        <path d="M 150,84 L 160,44 Q 146,26 128,38 L 120,72 Z"
+                              fill="#d490a8" opacity="0.65"/>
+                    </g>
+
+                    <!-- Subtle chest highlight -->
+                    <ellipse cx="100" cy="212" rx="26" ry="34" fill="white" opacity="0.07"/>
+
+                    <!-- ══ BODY PATTERN LAYERS ══ -->
+                    <g id="pat-tabby-body" display="none" opacity="0.38">
+                        <ellipse cx="80"  cy="200" rx="5.5" ry="22" fill="#444" transform="rotate(-8 80 200)"/>
+                        <ellipse cx="100" cy="206" rx="5.5" ry="24" fill="#444"/>
+                        <ellipse cx="120" cy="200" rx="5.5" ry="22" fill="#444" transform="rotate(8 120 200)"/>
+                    </g>
+                    <g id="pat-patched-body" display="none" opacity="0.50">
+                        <ellipse cx="76"  cy="194" rx="18" ry="20" fill="#444"/>
+                        <ellipse cx="122" cy="214" rx="16" ry="17" fill="#444"/>
+                        <ellipse cx="96"  cy="234" rx="13" ry="11" fill="#444"/>
+                    </g>
+                    <g id="pat-spotted-body" display="none" opacity="0.42">
+                        <circle cx="78"  cy="192" r="9"  fill="#444"/>
+                        <circle cx="120" cy="188" r="7"  fill="#444"/>
+                        <circle cx="100" cy="220" r="8"  fill="#444"/>
+                        <circle cx="84"  cy="236" r="6"  fill="#444"/>
+                        <circle cx="122" cy="232" r="7"  fill="#444"/>
+                    </g>
+                    <!-- Calico body: two-layer patches (soft outer + solid inner) -->
+                    <g id="pat-calico-body-black" display="none">
+                        <ellipse cx="74"  cy="198" rx="30" ry="34" fill="#111" opacity="0.25"/>
+                        <ellipse cx="72"  cy="196" rx="20" ry="24" fill="#111" opacity="0.65"/>
+                        <circle  cx="126" cy="238" r="16"           fill="#111" opacity="0.23"/>
+                        <circle  cx="126" cy="238" r="10"           fill="#111" opacity="0.62"/>
+                    </g>
+                    <g id="pat-calico-body-brown" display="none">
+                        <ellipse cx="128" cy="208" rx="28" ry="25" fill="#a83a0a" opacity="0.23"/>
+                        <ellipse cx="130" cy="210" rx="19" ry="17" fill="#a83a0a" opacity="0.62"/>
+                        <circle  cx="80"  cy="242" r="13"           fill="#a83a0a" opacity="0.23"/>
+                        <circle  cx="80"  cy="242" r="8"            fill="#a83a0a" opacity="0.60"/>
+                    </g>
+
+                    <!-- ══ FRONT TAIL — on top of paws ══ -->
+                    <path id="tailFront"
+                          d="M 154,244 C 178,254 176,272 150,270 Q 126,270 107,267"
+                          fill="none" stroke="#808080" stroke-width="13"
+                          stroke-linecap="round"/>
+
+                    <!-- ══ CALICO HEAD PATCHES — drawn BEFORE ears & eyes ══
+                         Positioned on the CROWN and lower cheeks only — nowhere near eyes.
+                         Eyes (at cy=116, spanning y≈103–129) are drawn on top anyway. -->
+                    <g id="pat-calico-head-black" display="none">
+                        <!-- Crown / top of head — above the eyes -->
+                        <ellipse cx="80"  cy="74"  rx="34" ry="28" fill="#111" opacity="0.26"/>
+                        <ellipse cx="78"  cy="72"  rx="24" ry="20" fill="#111" opacity="0.66"/>
+                        <!-- Small spot on lower-left cheek — below eyes -->
+                        <ellipse cx="62"  cy="138" rx="18" ry="14" fill="#111" opacity="0.22"/>
+                        <ellipse cx="62"  cy="138" rx="12" ry="9"  fill="#111" opacity="0.58"/>
+                    </g>
+                    <g id="pat-calico-head-brown" display="none">
+                        <!-- Right cheek / lower face — below eyes -->
+                        <ellipse cx="140" cy="134" rx="26" ry="22" fill="#a83a0a" opacity="0.22"/>
+                        <ellipse cx="142" cy="136" rx="18" ry="15" fill="#a83a0a" opacity="0.60"/>
+                    </g>
+
+                    <!-- ══ EARS (drawn after calico patches to sit on top) ══ -->
+                    <!-- Inner ear pink re-done here for normal (non-calico) patterns -->
+                    <!-- NOTE: for calico the pat-calico-earInner group above handles this -->
+
+                    <!-- Tabby forehead lines -->
+                    <g id="pat-tabby-head" display="none" opacity="0.38">
+                        <line x1="88"  y1="74" x2="85"  y2="92" stroke="#444" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="100" y1="70" x2="100" y2="88" stroke="#444" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="112" y1="74" x2="115" y2="92" stroke="#444" stroke-width="3" stroke-linecap="round"/>
+                    </g>
+
+                    <!-- ══ EYES — always drawn last on face ══ -->
+                    <path d="M 66,115 Q 80,102 94,115 Q 80,128 66,115 Z" fill="white"/>
+                    <path id="eyeL" d="M 70,115 Q 80,104 90,115 Q 80,126 70,115 Z" fill="#4a90d9"/>
+                    <ellipse cx="80" cy="115" rx="4" ry="8" fill="#060606"/>
+                    <circle cx="85" cy="110" r="2.5" fill="white" opacity="0.85"/>
+
+                    <path d="M 106,115 Q 120,102 134,115 Q 120,128 106,115 Z" fill="white"/>
+                    <path id="eyeR" d="M 110,115 Q 120,104 130,115 Q 120,126 110,115 Z" fill="#4a90d9"/>
+                    <ellipse cx="120" cy="115" rx="4" ry="8" fill="#060606"/>
+                    <circle cx="125" cy="110" r="2.5" fill="white" opacity="0.85"/>
+
+                    <!-- ══ NOSE & MOUTH ══ -->
+                    <path d="M 93,130 Q 100,123 107,130 L 100,137 Z" fill="#c06070"/>
+                    <line x1="100" y1="137" x2="100" y2="141"
+                          stroke="#c06070" stroke-width="1.2" stroke-linecap="round"/>
+                    <path d="M 100,141 Q 90,147 86,144"
+                          fill="none" stroke="#c06070" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M 100,141 Q 110,147 114,144"
+                          fill="none" stroke="#c06070" stroke-width="1.5" stroke-linecap="round"/>
+
+                    <!-- ══ WHISKERS ══ -->
+                    <line x1="89" y1="132" x2="42" y2="124" stroke="#c8b888" stroke-width="1.1" opacity="0.55"/>
+                    <line x1="89" y1="135" x2="42" y2="135" stroke="#c8b888" stroke-width="1.1" opacity="0.55"/>
+                    <line x1="89" y1="138" x2="42" y2="146" stroke="#c8b888" stroke-width="1.1" opacity="0.55"/>
+                    <line x1="111" y1="132" x2="158" y2="124" stroke="#c8b888" stroke-width="1.1" opacity="0.55"/>
+                    <line x1="111" y1="135" x2="158" y2="135" stroke="#c8b888" stroke-width="1.1" opacity="0.55"/>
+                    <line x1="111" y1="138" x2="158" y2="146" stroke="#c8b888" stroke-width="1.1" opacity="0.55"/>
+
+                </svg>
+
+                <div class="preview-name" id="previewName">Your cat&hellip;</div>
+                <div class="preview-power" id="previewPower">No power chosen yet</div>
+            </div>
+        </div>
+
+        <!-- Right: options -->
+        <div class="options-col">
+
+            <div class="option-card">
+                <label>Cat Name</label>
+                <input class="text-input" id="nameInput" type="text"
+                       placeholder="e.g. Fireheart, Shadowpelt, Mistclaw…"
+                       maxlength="24"/>
+            </div>
+
+            <div class="option-card">
+                <label>Fur Color</label>
+                <div class="swatches" id="furSwatches"></div>
+            </div>
+
+            <div class="option-card">
+                <label>Fur Pattern</label>
+                <div class="pattern-row" id="patternBtns"></div>
+            </div>
+
+            <div class="option-card">
+                <label>Eye Color</label>
+                <div class="swatches" id="eyeSwatches"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Power selection -->
+    <div class="powers-wrap" style="margin-top:30px;">
+        <h2>Choose Your Power</h2>
+        <div class="power-grid" id="powerGrid"></div>
+    </div>
+
+    <div class="confirm-wrap" style="margin-top:28px;">
+        <button class="confirm-btn" id="confirmBtn" disabled>
+            Begin Your Journey &rarr;
+        </button>
+    </div>
+
+</div><!-- end screen1 -->
+
+
+<!-- ════════════════════════════════════════════════════
+     SCREEN 2 — Clan Setup
+════════════════════════════════════════════════════ -->
+<div id="screen2" class="screen hidden">
+
+    <h1>Warriors</h1>
+    <p class="subtitle">Rise of Clans &mdash; Build Your Clan</p>
+
+    <div class="step2-wrap">
+
+        <!-- Clan name input -->
+        <div class="option-card" style="max-width:420px; margin:0 auto; width:100%;">
+            <label>Clan Name</label>
+            <!--
+                The player types just the prefix, e.g. "Thunder"
+                and we auto-show "ThunderClan" as a preview below.
+            -->
+            <input class="text-input" id="clanNameInput" type="text"
+                   placeholder="e.g. Thunder, River, Shadow, Wind…"
+                   maxlength="20"/>
+            <div class="clan-name-preview" id="clanNamePreview"
+                 style="margin-top:10px; font-size:1.4rem;">&hellip;Clan</div>
+        </div>
+
+        <!-- Roster -->
+        <div>
+            <p class="section-title">Your Clan Roster</p>
+            <div class="roster-grid" id="rosterGrid">
+                <!--
+                    Cards are built by JavaScript below.
+                    There will be:
+                      1 Leader card  (the player — already created in step 1)
+                      1 Deputy card  (name input + random cat)
+                      2 Warrior cards (name inputs + random cats)
+                      1 Apprentice card (name + mentor dropdown)
+                -->
+            </div>
+        </div>
+
+        <!-- Confirm -->
+        <div class="confirm-wrap">
+            <button class="confirm-btn" id="confirmBtn2" disabled>
+                Enter the Forest &rarr;
+            </button>
+            <br>
+            <span class="back-link" onclick="goToScreen(1)">← Back to cat creator</span>
+        </div>
+
+    </div>
+</div><!-- end screen2 -->
+
+
+<!-- ════════════════════════════════════════════════════
+     SCREEN 3 — "Coming Soon" placeholder
+     (This is where clan management will go next!)
+════════════════════════════════════════════════════ -->
+<div id="screen3" class="screen hidden">
+    <div class="coming-soon">
+        <div style="font-size:3rem; margin-bottom:16px;">🌲</div>
+        <h2 id="clanWelcome">Welcome, Leader</h2>
+        <p id="clanRosterSummary" class="roster-summary"></p>
+        <p style="margin-top:16px;">
+            Your clan has gathered under the stars.<br>
+            The forest awaits — and so do your rivals.
+        </p>
+        <p style="margin-top:24px; color:#3a5a2a; font-size:0.78rem; font-style:italic;">
+            Next step: Clan management &amp; deputy assignments coming soon…
+        </p>
+        <div style="margin-top:28px;">
+            <button class="confirm-btn" onclick="goToScreen(2)">← Back to Clan Setup</button>
+        </div>
+    </div>
+</div><!-- end screen3 -->
+
+
+<script>
+/*
+  ══════════════════════════════════════════════════════════
+  Warriors: Rise of Clans
+  ── Script split into sections ──
+
+  SECTION A  Data        — colors, patterns, powers
+  SECTION B  Game State  — what the player has chosen
+  SECTION C  Step 1 UI   — cat customizer
+  SECTION D  Step 2 UI   — clan builder
+  SECTION E  Navigation  — switching between screens
+  ══════════════════════════════════════════════════════════
+*/
+
+
+/* ═══════════════════════════════════════════════════════
+   SECTION A — DATA
+═══════════════════════════════════════════════════════ */
+
+const FUR_COLORS = [
+    { name: "Gray",       color: "#808080", dark: "#3a3a3a" },
+    { name: "Ginger",     color: "#cc5a22", dark: "#6a2208" },
+    { name: "Black",      color: "#1e1e1e", dark: "#080808" },
+    { name: "White",      color: "#ede8d8", dark: "#a09880" },
+    { name: "Cream",      color: "#e0c87a", dark: "#9a8030" },
+    { name: "Brown",      color: "#7a4018", dark: "#361808" },
+    { name: "Silver",     color: "#aab4c4", dark: "#5a6474" },
+    { name: "Dark Brown", color: "#3e1e08", dark: "#180800" },
+];
+
+const PATTERNS = [
+    { id: "solid",   label: "Solid"   },
+    { id: "tabby",   label: "Tabby"   },
+    { id: "patched", label: "Patched" },
+    { id: "spotted", label: "Spotted" },
+    { id: "calico",  label: "Calico"  },  // white base + black & brown patches
+];
+
+const EYE_COLORS = [
+    { name: "Blue",   color: "#4a90d9" },
+    { name: "Green",  color: "#3a9e48" },
+    { name: "Amber",  color: "#d88820" },
+    { name: "Yellow", color: "#c8c228" },
+    { name: "Ice",    color: "#90d0ee" },
+    { name: "Orange", color: "#d85010" },
+];
+
+const POWERS = [
+    {
+        id: "shapeshift",
+        name: "Shapeshifting",
+        icon: "🦊",
+        desc: "Transform into any creature to confuse enemies or scout ahead"
+    },
+    {
+        id: "underwater",
+        name: "Breathe Underwater",
+        icon: "💧",
+        desc: "Swim beneath rivers undetected and ambush from below"
+    },
+    {
+        id: "invisibility",
+        name: "Invisibility",
+        icon: "👁️",
+        desc: "Vanish from sight to stalk prey or slip past rival clans"
+    },
+    {
+        id: "speed",
+        name: "Super Speed",
+        icon: "⚡",
+        desc: "Move faster than any eye can follow — outrun every foe"
+    },
+    {
+        id: "wind",
+        name: "Become the Wind",
+        icon: "🌪️",
+        desc: "Dissolve into the wind itself, crossing any terrain unseen"
+    },
+];
+
+
+/* ═══════════════════════════════════════════════════════
+   SECTION B — GAME STATE
+   Everything the player has chosen so far lives here.
+═══════════════════════════════════════════════════════ */
+
+/*
+  gameState.leader    — the player's cat (built in step 1)
+  gameState.clanName  — e.g. "Thunder"  (step 2)
+  gameState.deputy    — deputy cat       (step 2)
+  gameState.warriors  — array of 2 warriors (step 2)
+  gameState.apprentices — array of 1 apprentice (step 2)
+*/
+const gameState = {
+    leader: {
+        name:     "",
+        furColor: FUR_COLORS[0],
+        pattern:  "solid",
+        eyeColor: EYE_COLORS[0],
+        power:    null,
+    },
+    clanName:    "",
+    deputy:      null,   // filled in step 2
+    warriors:    [],     // filled in step 2
+    apprentices: [],     // filled in step 2
+};
+
+// Step-1 local selections (mirrors gameState.leader while editing)
+let s1 = gameState.leader;
+
+
+/* ═══════════════════════════════════════════════════════
+   SECTION C — STEP 1  (cat customizer)
+═══════════════════════════════════════════════════════ */
+
+// Build fur-color swatches
+const furSwatchesEl = document.getElementById("furSwatches");
+FUR_COLORS.forEach((fur, i) => {
+    const div = document.createElement("div");
+    div.className = "swatch" + (i === 0 ? " selected" : "");
+    div.style.backgroundColor = fur.color;
+    div.setAttribute("data-name", fur.name);
+    div.addEventListener("click", () => {
+        furSwatchesEl.querySelectorAll(".swatch").forEach(s => s.classList.remove("selected"));
+        div.classList.add("selected");
+        s1.furColor = fur;
+        refreshCatColors();
+    });
+    furSwatchesEl.appendChild(div);
+});
+
+// Build pattern buttons
+const patternBtnsEl = document.getElementById("patternBtns");
+PATTERNS.forEach(pat => {
+    const btn = document.createElement("button");
+    btn.className = "pat-btn" + (pat.id === "solid" ? " selected" : "");
+    btn.textContent = pat.label;
+    btn.addEventListener("click", () => {
+        patternBtnsEl.querySelectorAll(".pat-btn").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        s1.pattern = pat.id;
+        refreshCatPattern();
+    });
+    patternBtnsEl.appendChild(btn);
+});
+
+// Build eye-color swatches
+const eyeSwatchesEl = document.getElementById("eyeSwatches");
+EYE_COLORS.forEach((eye, i) => {
+    const div = document.createElement("div");
+    div.className = "swatch" + (i === 0 ? " selected" : "");
+    div.style.backgroundColor = eye.color;
+    div.setAttribute("data-name", eye.name);
+    div.addEventListener("click", () => {
+        eyeSwatchesEl.querySelectorAll(".swatch").forEach(s => s.classList.remove("selected"));
+        div.classList.add("selected");
+        s1.eyeColor = eye;
+        document.getElementById("eyeL").setAttribute("fill", eye.color);
+        document.getElementById("eyeR").setAttribute("fill", eye.color);
+    });
+    eyeSwatchesEl.appendChild(div);
+});
+
+// Build power cards
+const powerGridEl = document.getElementById("powerGrid");
+POWERS.forEach(power => {
+    const card = document.createElement("div");
+    card.className = "power-card";
+    card.innerHTML = `
+        <div class="power-icon">${power.icon}</div>
+        <div class="power-name">${power.name}</div>
+        <div class="power-desc">${power.desc}</div>
+    `;
+    card.addEventListener("click", () => {
+        powerGridEl.querySelectorAll(".power-card").forEach(c => c.classList.remove("selected"));
+        card.classList.add("selected");
+        s1.power = power;
+        document.getElementById("previewPower").textContent = power.icon + " " + power.name;
+        checkStep1Ready();
+    });
+    powerGridEl.appendChild(card);
+});
+
+// Name input
+document.getElementById("nameInput").addEventListener("input", e => {
+    s1.name = e.target.value.trim();
+    document.getElementById("previewName").textContent = s1.name || "Your cat\u2026";
+    checkStep1Ready();
+});
+
+// Apply default colors on load
+refreshCatColors();
+
+function checkStep1Ready() {
+    document.getElementById("confirmBtn").disabled =
+        !(s1.name.length > 0 && s1.power !== null);
+}
+
+// Step 1 confirm → go to step 2
+document.getElementById("confirmBtn").addEventListener("click", () => {
+    gameState.leader = { ...s1 };  // save leader data
+    buildStep2();                   // create the clan roster UI
+    goToScreen(2);
+});
+
+// ── Cat SVG coloring helpers ────────────────────────────
+
+function refreshCatColors() {
+    // Calico always uses white as its base color regardless of the fur swatch
+    const isCalico = s1.pattern === "calico";
+    const c    = isCalico ? "#f0ede0" : s1.furColor.color;
+    const dark = isCalico ? "#a09880" : s1.furColor.dark;
+
+    ["body","neck","head","earL","earR","pawL","pawR"].forEach(id => {
+        document.getElementById(id).setAttribute("fill", c);
+    });
+    document.getElementById("tailBack").setAttribute("stroke", c);
+    document.getElementById("tailTip").setAttribute("stroke", dark);
+    document.getElementById("tailFront").setAttribute("stroke", c);
+    refreshCatPattern();
+}
+
+function refreshCatPattern() {
+    const dark = s1.pattern === "calico" ? "#a09880" : s1.furColor.dark;
+
+    // Hide ALL pattern groups first
+    const allPats = [
+        "pat-tabby-body", "pat-tabby-head",
+        "pat-patched-body",
+        "pat-spotted-body",
+        "pat-calico-body-black", "pat-calico-body-brown",
+        "pat-calico-head-black", "pat-calico-head-brown",
+        "pat-calico-earL", "pat-calico-earR", "pat-calico-earInner",
+    ];
+    allPats.forEach(id => document.getElementById(id).setAttribute("display","none"));
+
+    // Then show only the chosen pattern
+    if (s1.pattern === "tabby") {
+        showPatGroup("pat-tabby-body", dark);
+        showPatGroup("pat-tabby-head", dark);
+    } else if (s1.pattern === "patched") {
+        showPatGroup("pat-patched-body", dark);
+    } else if (s1.pattern === "spotted") {
+        showPatGroup("pat-spotted-body", dark);
+    } else if (s1.pattern === "calico") {
+        // Calico patches use fixed colors — just make them visible, no recoloring
+        ["pat-calico-body-black", "pat-calico-body-brown",
+         "pat-calico-head-black", "pat-calico-head-brown",
+         "pat-calico-earL",       "pat-calico-earR",
+         "pat-calico-earInner",
+        ].forEach(id => {
+            document.getElementById(id).setAttribute("display","block");
+        });
+    }
+}
+
+function showPatGroup(id, darkColor) {
+    const g = document.getElementById(id);
+    g.setAttribute("display", "block");
+    g.querySelectorAll("ellipse, circle, line").forEach(el => {
+        if (el.tagName === "line") el.setAttribute("stroke", darkColor);
+        else                       el.setAttribute("fill",  darkColor);
+    });
+}
+
+
+/* ═══════════════════════════════════════════════════════
+   SECTION D — STEP 2  (clan builder)
+═══════════════════════════════════════════════════════ */
+
+/*
+  Helper: pick a random item from an array.
+  e.g. randomFrom([1,2,3]) might return 2
+*/
+function randomFrom(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+}
+
+/*
+  Helper: generate a random cat appearance.
+  Returns an object with furColor, eyeColor, pattern.
+  Used for deputy, warriors, and apprentice.
+*/
+function randomCatAppearance() {
+    return {
+        furColor: randomFrom(FUR_COLORS),
+        eyeColor: randomFrom(EYE_COLORS),
+        pattern:  randomFrom(PATTERNS).id,
+    };
+}
+
+/*
+  drawCatHead(furColor, eyeColor, pattern)
+  Returns a string of SVG inner HTML for a small cat head.
+  viewBox is 0 0 100 100.
+*/
+function drawCatHead(furColor, eyeColor, pattern) {
+    // Calico always uses white as the base
+    const isCalico = pattern === "calico";
+    const c    = isCalico ? "#f0ede0" : furColor.color;
+    const dark = isCalico ? "#a09880" : furColor.dark;
+    const ec   = eyeColor.color;
+
+    // Tabby lines on forehead
+    const tabbyLines = pattern === "tabby" ? `
+        <line x1="43" y1="30" x2="41" y2="42" stroke="${dark}" stroke-width="2"
+              stroke-linecap="round" opacity="0.5"/>
+        <line x1="50" y1="28" x2="50" y2="40" stroke="${dark}" stroke-width="2"
+              stroke-linecap="round" opacity="0.5"/>
+        <line x1="57" y1="30" x2="59" y2="42" stroke="${dark}" stroke-width="2"
+              stroke-linecap="round" opacity="0.5"/>
+    ` : "";
+
+    // Patched or spotted blob
+    const patchBlob = (pattern === "patched" || pattern === "spotted") ? `
+        <circle cx="63" cy="46" r="${pattern === "spotted" ? 7 : 11}"
+                fill="${dark}" opacity="0.48"/>
+    ` : "";
+
+    // Calico patches (fixed black + brown)
+    const calico = isCalico ? `
+        <ellipse cx="34" cy="48" rx="16" ry="18" fill="#1a1a1a" opacity="0.88"/>
+        <ellipse cx="66" cy="50" rx="14" ry="15" fill="#a03810" opacity="0.82"/>
+    ` : "";
+
+    return `
+        <!-- Ears -->
+        <path d="M 21,52 L 10,18 L 42,43 Z" fill="${c}"/>
+        <path d="M 24,49 L 17,28 L 38,42 Z" fill="#d090a0" opacity="0.65"/>
+        <path d="M 79,52 L 90,18 L 58,43 Z" fill="${c}"/>
+        <path d="M 76,49 L 83,28 L 62,42 Z" fill="#d090a0" opacity="0.65"/>
+        <!-- Head -->
+        <ellipse cx="50" cy="57" rx="39" ry="37" fill="${c}"/>
+        <!-- Patterns -->
+        ${tabbyLines}${patchBlob}${calico}
+        <!-- Eye whites — almond shaped -->
+        <path d="M 28,54 Q 37,46 46,54 Q 37,62 28,54 Z" fill="white"/>
+        <path d="M 54,54 Q 63,46 72,54 Q 63,62 54,54 Z" fill="white"/>
+        <!-- Iris -->
+        <path d="M 31,54 Q 37,48 43,54 Q 37,60 31,54 Z" fill="${ec}"/>
+        <path d="M 57,54 Q 63,48 69,54 Q 63,60 57,54 Z" fill="${ec}"/>
+        <!-- Pupil (vertical slit) -->
+        <ellipse cx="37" cy="54" rx="3" ry="5" fill="#060606"/>
+        <ellipse cx="63" cy="54" rx="3" ry="5" fill="#060606"/>
+        <!-- Shine -->
+        <circle cx="40" cy="51" r="1.8" fill="white" opacity="0.85"/>
+        <circle cx="66" cy="51" r="1.8" fill="white" opacity="0.85"/>
+        <!-- Nose -->
+        <path d="M 45,65 Q 50,60 55,65 L 50,71 Z" fill="#c06070"/>
+        <!-- Whiskers -->
+        <line x1="44" y1="65" x2="18" y2="59" stroke="#c8b888" stroke-width="0.8" opacity="0.55"/>
+        <line x1="44" y1="68" x2="18" y2="68" stroke="#c8b888" stroke-width="0.8" opacity="0.55"/>
+        <line x1="56" y1="65" x2="82" y2="59" stroke="#c8b888" stroke-width="0.8" opacity="0.55"/>
+        <line x1="56" y1="68" x2="82" y2="68" stroke="#c8b888" stroke-width="0.8" opacity="0.55"/>
+    `;
+}
+
+/*
+  createMemberCard(role, catData, nameInputId, placeholderName)
+  Builds a member card DOM element for the roster grid.
+
+  role           — "leader" | "deputy" | "warrior" | "apprentice"
+  catData        — { furColor, eyeColor, pattern }
+  nameInputId    — the id we'll give the name <input>
+  placeholder    — hint text inside the input
+*/
+function createMemberCard(role, catData, nameInputId, placeholder) {
+    const card = document.createElement("div");
+    card.className = "member-card";
+
+    // Role badge label and style
+    const badgeLabels = {
+        leader:     "Leader",
+        deputy:     "Deputy",
+        warrior:    "Warrior",
+        apprentice: "Apprentice",
+    };
+    const badgeClasses = {
+        leader:     "role-badge role-leader",
+        deputy:     "role-badge role-deputy",
+        warrior:    "role-badge role-warrior",
+        apprentice: "role-badge role-apprentice",
+    };
+
+    // Small cat head SVG
+    const svgEl = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svgEl.setAttribute("viewBox", "0 0 100 100");
+    svgEl.setAttribute("width",  "80");
+    svgEl.setAttribute("height", "80");
+    svgEl.innerHTML = drawCatHead(catData.furColor, catData.eyeColor, catData.pattern);
+
+    // Role badge
+    const badge = document.createElement("div");
+    badge.className = badgeClasses[role];
+    badge.textContent = badgeLabels[role];
+
+    // Assemble card
+    card.appendChild(badge);
+    card.appendChild(svgEl);
+
+    // For the Leader card, show the name as text (already set)
+    if (role === "leader") {
+        const nameEl = document.createElement("div");
+        nameEl.style.cssText = "color:#e8c060; font-style:italic; font-size:1rem; text-align:center;";
+        nameEl.textContent = gameState.leader.name;
+        card.appendChild(nameEl);
+        if (gameState.leader.power) {
+            const powerEl = document.createElement("div");
+            powerEl.className = "helper-text";
+            powerEl.textContent = gameState.leader.power.icon + " " + gameState.leader.power.name;
+            card.appendChild(powerEl);
+        }
+    } else {
+        // Name input for all other roles
+        const input = document.createElement("input");
+        input.className   = "member-name-input";
+        input.id          = nameInputId;
+        input.type        = "text";
+        input.maxLength   = 24;
+        input.placeholder = placeholder;
+        // Re-check readiness whenever any name is typed
+        input.addEventListener("input", checkStep2Ready);
+        card.appendChild(input);
+    }
+
+    return card;
+}
+
+/*
+  buildStep2()
+  Called once when the player confirms step 1.
+  Creates all the roster cards and the mentor dropdown.
+*/
+function buildStep2() {
+    const grid = document.getElementById("rosterGrid");
+    grid.innerHTML = ""; // clear any previous content
+
+    // Generate random appearances for NPC cats
+    const deputyApp   = randomCatAppearance();
+    const warrior1App = randomCatAppearance();
+    const warrior2App = randomCatAppearance();
+    const appApp      = randomCatAppearance(); // apprentice appearance
+
+    // Store them so we can read names later
+    gameState.deputy      = { ...deputyApp,   name: "" };
+    gameState.warriors    = [
+        { ...warrior1App, name: "" },
+        { ...warrior2App, name: "" },
+    ];
+    gameState.apprentices = [
+        { ...appApp, name: "", mentorIndex: 0 },
+    ];
+
+    // Leader card (player's cat)
+    grid.appendChild(createMemberCard(
+        "leader",
+        {
+            furColor: gameState.leader.furColor,
+            eyeColor: gameState.leader.eyeColor,
+            pattern:  gameState.leader.pattern,
+        },
+        null, // no input id needed
+        null
+    ));
+
+    // Deputy card
+    grid.appendChild(createMemberCard(
+        "deputy", deputyApp,
+        "deputyNameInput",
+        "e.g. Whitestorm, Graystripe…"
+    ));
+
+    // Warrior 1 card
+    grid.appendChild(createMemberCard(
+        "warrior", warrior1App,
+        "warrior1NameInput",
+        "e.g. Brackenfur, Longtail…"
+    ));
+
+    // Warrior 2 card
+    grid.appendChild(createMemberCard(
+        "warrior", warrior2App,
+        "warrior2NameInput",
+        "e.g. Sandstorm, Dustpelt…"
+    ));
+
+    // Apprentice card (also needs a mentor selector)
+    const appCard = createMemberCard(
+        "apprentice", appApp,
+        "appNameInput",
+        "e.g. Firepaw, Sandpaw…"
+    );
+
+    // Mentor dropdown — will show warrior names once they're typed
+    const mentorLabel = document.createElement("div");
+    mentorLabel.className = "helper-text";
+    mentorLabel.textContent = "Mentor:";
+
+    const mentorSelect = document.createElement("select");
+    mentorSelect.className = "mentor-select";
+    mentorSelect.id = "mentorSelect";
+
+    // Add two placeholder options that update as warriors are named
+    const opt1 = document.createElement("option");
+    opt1.value = "0";
+    opt1.textContent = "Warrior 1";
+    const opt2 = document.createElement("option");
+    opt2.value = "1";
+    opt2.textContent = "Warrior 2";
+    mentorSelect.appendChild(opt1);
+    mentorSelect.appendChild(opt2);
+
+    mentorSelect.addEventListener("change", e => {
+        gameState.apprentices[0].mentorIndex = parseInt(e.target.value);
+    });
+
+    appCard.appendChild(mentorLabel);
+    appCard.appendChild(mentorSelect);
+    grid.appendChild(appCard);
+
+    // Keep mentor options updated as warrior names are typed
+    document.addEventListener("input", () => {
+        const w1 = document.getElementById("warrior1NameInput");
+        const w2 = document.getElementById("warrior2NameInput");
+        if (w1) opt1.textContent = w1.value.trim() || "Warrior 1";
+        if (w2) opt2.textContent = w2.value.trim() || "Warrior 2";
+    });
+}
+
+// Clan name input — update preview
+document.getElementById("clanNameInput").addEventListener("input", e => {
+    const prefix = e.target.value.trim();
+    const display = prefix
+        ? prefix.charAt(0).toUpperCase() + prefix.slice(1) + "Clan"
+        : "\u2026Clan";
+    document.getElementById("clanNamePreview").textContent = display;
+    gameState.clanName = prefix;
+    checkStep2Ready();
+});
+
+// Check all step-2 fields are filled
+function checkStep2Ready() {
+    const clanOk = gameState.clanName.length > 0;
+    const d  = document.getElementById("deputyNameInput");
+    const w1 = document.getElementById("warrior1NameInput");
+    const w2 = document.getElementById("warrior2NameInput");
+    const ap = document.getElementById("appNameInput");
+    if (!d || !w1 || !w2 || !ap) return;
+
+    const allNamed = d.value.trim()  && w1.value.trim() &&
+                     w2.value.trim() && ap.value.trim();
+
+    document.getElementById("confirmBtn2").disabled = !(clanOk && allNamed);
+}
+
+// Step 2 confirm → save names and go to screen 3
+document.getElementById("confirmBtn2").addEventListener("click", () => {
+    // Save all the typed names into gameState
+    gameState.deputy.name         = document.getElementById("deputyNameInput").value.trim();
+    gameState.warriors[0].name    = document.getElementById("warrior1NameInput").value.trim();
+    gameState.warriors[1].name    = document.getElementById("warrior2NameInput").value.trim();
+    gameState.apprentices[0].name = document.getElementById("appNameInput").value.trim();
+    gameState.apprentices[0].mentorIndex =
+        parseInt(document.getElementById("mentorSelect").value);
+
+    buildScreen3(); // show the summary
+    goToScreen(3);
+});
+
+
+/* ═══════════════════════════════════════════════════════
+   SECTION E — SCREEN 3  (welcome / placeholder)
+═══════════════════════════════════════════════════════ */
+
+function buildScreen3() {
+    const clanFull = gameState.clanName.charAt(0).toUpperCase()
+                   + gameState.clanName.slice(1) + "Clan";
+
+    document.getElementById("clanWelcome").textContent =
+        "Welcome, " + gameState.leader.name + " of " + clanFull;
+
+    const mentor = gameState.warriors[gameState.apprentices[0].mentorIndex];
+
+    document.getElementById("clanRosterSummary").innerHTML =
+        "⭐ Leader &nbsp;&nbsp; " + gameState.leader.name + "<br>" +
+        "🌿 Deputy &nbsp;&nbsp; " + gameState.deputy.name + "<br>" +
+        "⚔️ Warriors &nbsp; " + gameState.warriors[0].name +
+                          " &amp; " + gameState.warriors[1].name + "<br>" +
+        "🐾 Apprentice &nbsp; " + gameState.apprentices[0].name +
+                          " (mentor: " + mentor.name + ")";
+}
+
+
+/* ═══════════════════════════════════════════════════════
+   NAVIGATION — show/hide screens
+═══════════════════════════════════════════════════════ */
+
+function goToScreen(n) {
+    // Hide all screens
+    document.querySelectorAll(".screen").forEach(s => s.classList.add("hidden"));
+    // Show the one we want
+    document.getElementById("screen" + n).classList.remove("hidden");
+    // Scroll back to the top
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+</script>
+
+</body>
+</html>
